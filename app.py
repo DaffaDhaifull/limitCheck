@@ -337,21 +337,6 @@ def main():
         help="Nilai yang dituju kurva oranye saat mendekati batas dari sebelah kanan (x >= a).",
     )
 
-    kolom1.metric(
-        "Nilai f(a)",
-        format_angka(nilai_fa)
-    )
-
-    kolom2.metric(
-        "Limit Kiri (x → a⁻)",
-        format_angka(limit_kiri)
-    )
-
-    kolom3.metric(
-        "Limit Kanan (x → a⁺)",
-        format_angka(limit_kanan)
-    )
-
     # --------------------------------------------------------
     # E. KESIMPULAN KEKONTINUAN
     # --------------------------------------------------------

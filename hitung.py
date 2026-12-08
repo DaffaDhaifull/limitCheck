@@ -4,6 +4,8 @@ Berisi fungsi-fungsi logika matematika dasar untuk menganalisis
 kekontinuan fungsi potongan (piecewise function) di titik sambung x = a.
 """
 
+import math
+
 
 def hitung_fx(x, p, q, r, s, t, a):
     """
@@ -39,62 +41,86 @@ def hitung_limit_dan_fa(p, q, r, s, t, a):
     return limit_kiri, limit_kanan, nilai_fa
 
 
-def cek_kekontinuan(limit_kiri, limit_kanan, nilai_fa):
+def _adalah_bilangan_valid(nilai):
     """
-    Memeriksa apakah fungsi kontinu di titik x = a berdasarkan tiga syarat:
-    1. Nilai f(a) terdefinisi (selalu ada pada fungsi potongan ini).
-    2. Limit kiri sama dengan limit kanan (limit ada).
-    3. Nilai limit sama dengan f(a).
+    Memeriksa apakah suatu nilai terdefinisi (bukan None), bukan boolean,
+    dan merupakan bilangan real yang valid (berhingga, bukan NaN atau tak hingga).
+    """
+    if nilai is None or isinstance(nilai, bool):
+        return False
+    try:
+        return math.isfinite(nilai)
+    except TypeError:
+        return False
+
+
+def cek_kekontinuan(limit_kiri, limit_kanan, nilai_fa, a=None):
+    """
+    Memeriksa apakah fungsi kontinu di titik x = a menggunakan metode 3 syarat
+    secara berurutan (short-circuit evaluation):
+    1. Nilai f(a) ada (terdefinisi dan merupakan bilangan real berhingga).
+    2. Limit di x = a ada (Limit Kiri sama dengan Limit Kanan dalam toleransi).
+    3. Nilai limit sama dengan nilai fungsi f(a).
 
     Mengembalikan tuple (status: bool, alasan: str).
     """
     # Toleransi kecil digunakan untuk menghindari error presisi koma desimal (floating-point)
-    toleransi = 0.000001
+    toleransi = 1e-6
 
-    # Membandingkan selisih limit kiri dengan limit kanan, serta limit kanan dengan f(a)
-    syarat_limit_sama = abs(limit_kiri - limit_kanan) < toleransi
-    syarat_sama_dengan_fa = abs(limit_kanan - nilai_fa) < toleransi
+    # Format titik sambung x = a sesuai nilai a yang dimasukkan pengguna (jika valid)
+    teks_a = str(round(float(a), 6)) if _adalah_bilangan_valid(a) else "a"
 
-    # Pembulatan sederhana agar tampilan angka di kalimat alasan lebih rapi
-    teks_kiri = str(round(limit_kiri, 6))
-    teks_kanan = str(round(limit_kanan, 6))
-    teks_fa = str(round(nilai_fa, 6))
-
-    if syarat_limit_sama and syarat_sama_dengan_fa:
-        status = True
-        alasan = (
-            "Fungsi KONTINU di titik x = a karena nilai Limit Kiri ("
-            + teks_kiri
-            + ") sama dengan Limit Kanan ("
-            + teks_kanan
-            + "), dan keduanya sama dengan nilai fungsi f(a) ("
-            + teks_fa
-            + ")."
+    # --- SYARAT 1: Cek keberadaan f(a) ---
+    if not _adalah_bilangan_valid(nilai_fa):
+        return (
+            False,
+            f"Fungsi TIDAK KONTINU di titik x = {teks_a} karena Syarat 1 tidak terpenuhi: "
+            "nilai fungsi f(a) tidak terdefinisi (tidak ada).",
         )
-    else:
-        status = False
-        if not syarat_limit_sama:
-            alasan = (
-                "Fungsi TIDAK KONTINU di titik x = a karena nilai Limit Kiri ("
-                + teks_kiri
-                + ") tidak sama dengan Limit Kanan ("
-                + teks_kanan
-                + "), sementara nilai f(a) adalah "
-                + teks_fa
-                + ". Terjadi loncatan pada kurva."
-            )
-        else:
-            alasan = (
-                "Fungsi TIDAK KONTINU di titik x = a karena meskipun Limit Kiri ("
-                + teks_kiri
-                + ") sama dengan Limit Kanan ("
-                + teks_kanan
-                + "), nilainya tidak sama dengan f(a) ("
-                + teks_fa
-                + ")."
-            )
 
-    return status, alasan
+    nilai_fa_float = float(nilai_fa)
+    teks_fa = str(round(nilai_fa_float, 6))
+
+    # --- SYARAT 2: Cek keberadaan limit lim x->a f(x) ---
+    if not _adalah_bilangan_valid(limit_kiri) or not _adalah_bilangan_valid(limit_kanan):
+        return (
+            False,
+            f"Fungsi TIDAK KONTINU di titik x = {teks_a} karena Syarat 2 tidak terpenuhi: "
+            "limit tidak ada sebab nilai Limit Kiri atau Limit Kanan tidak terdefinisi.",
+        )
+
+    limit_kiri_float = float(limit_kiri)
+    limit_kanan_float = float(limit_kanan)
+    teks_kiri = str(round(limit_kiri_float, 6))
+    teks_kanan = str(round(limit_kanan_float, 6))
+
+    if abs(limit_kiri_float - limit_kanan_float) >= toleransi:
+        return (
+            False,
+            f"Fungsi TIDAK KONTINU di titik x = {teks_a} karena Syarat 2 tidak terpenuhi: "
+            f"limit tidak ada sebab Limit Kiri ({teks_kiri}) tidak sama dengan Limit Kanan ({teks_kanan}).",
+        )
+
+    # Jika Limit Kiri == Limit Kanan, tetapkan nilai limit untuk pengecekan Syarat 3
+    nilai_limit = limit_kiri_float
+    teks_limit = str(round(nilai_limit, 6))
+
+    # --- SYARAT 3: Cek kesamaan nilai limit dengan nilai fungsi f(a) ---
+    if abs(nilai_limit - nilai_fa_float) >= toleransi:
+        return (
+            False,
+            f"Fungsi TIDAK KONTINU di titik x = {teks_a} karena Syarat 3 tidak terpenuhi: "
+            f"nilai limit ({teks_limit}) tidak sama dengan f(a) ({teks_fa}).",
+        )
+
+    # Semua 3 syarat kekontinuan terpenuhi
+    return (
+        True,
+        f"Fungsi KONTINU di titik x = {teks_a} karena memenuhi ketiga syarat kekontinuan: "
+        f"(1) f(a) = {teks_fa} ada, "
+        f"(2) lim x->a f(x) = {teks_limit} ada (Limit Kiri = Limit Kanan), "
+        f"dan (3) lim x->a f(x) = f(a).",
+    )
 
 
 def buat_tabel_pendekatan(p, q, r, s, t, a):

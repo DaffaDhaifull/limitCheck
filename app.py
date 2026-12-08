@@ -12,7 +12,7 @@ import hitung
 def inisialisasi_state():
     """
     Menyiapkan nilai awal parameter p, q, r, s, t, dan a di st.session_state
-    menggunakan nilai Preset 1 (Kontinu) saat aplikasi pertama kali dibuka.
+    saat aplikasi pertama kali dibuka.
     """
     nilai_awal = {
         "p": 1.0,
@@ -25,18 +25,6 @@ def inisialisasi_state():
     for kunci, nilai in nilai_awal.items():
         if kunci not in st.session_state:
             st.session_state[kunci] = nilai
-
-
-def terapkan_preset(p_baru, q_baru, r_baru, s_baru, t_baru, a_baru):
-    """
-    Mengubah seluruh nilai parameter input di sidebar sesuai preset yang dipilih.
-    """
-    st.session_state["p"] = float(p_baru)
-    st.session_state["q"] = float(q_baru)
-    st.session_state["r"] = float(r_baru)
-    st.session_state["s"] = float(s_baru)
-    st.session_state["t"] = float(t_baru)
-    st.session_state["a"] = float(a_baru)
 
 
 def format_angka(nilai):
@@ -163,21 +151,8 @@ def main():
         "bersifat kontinu atau tidak kontinu pada titik sambung x = a."
     )
 
-    # --- BAGIAN SIDEBAR: PRESET & INPUT PARAMETER ---
+    # --- BAGIAN SIDEBAR: INPUT PARAMETER ---
     st.sidebar.header("Pengaturan Parameter")
-    st.sidebar.subheader("Tombol Preset Pengujian")
-
-    # 3 tombol preset untuk memudahkan pengujian kasus
-    if st.sidebar.button("Preset 1: Kontinu", use_container_width=True):
-        terapkan_preset(1.0, 1.0, 1.0, 0.0, -1.0, 2.0)
-
-    if st.sidebar.button("Preset 2: Tidak Kontinu (Loncatan)", use_container_width=True):
-        terapkan_preset(1.0, 0.0, 1.0, 0.0, 2.0, 1.0)
-
-    if st.sidebar.button("Preset 3: Kasus Wajib (r = 0)", use_container_width=True):
-        terapkan_preset(3.0, -1.0, 0.0, 2.0, 1.0, 0.0)
-
-    st.sidebar.divider()
     st.sidebar.subheader("Input Koefisien & Titik Sambung")
 
     # Input angka bertipe float untuk masing-masing parameter

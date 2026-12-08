@@ -213,122 +213,129 @@ def main():
     # Menginisialisasi parameter
     inisialisasi_state()
 
-    # --------------------------------------------------------
-    # A. JUDUL DAN DESKRIPSI APLIKASI
-    # --------------------------------------------------------
-
+    # Judul utama aplikasi dan deskripsi singkat yang mudah dipahami awam
     st.title("Analisis Kekontinuan Fungsi Potongan")
 
     st.write(
-        # "Aplikasi interaktif untuk memeriksa apakah suatu "
-        # "fungsi potongan bersifat kontinu atau tidak kontinu "
-        # "pada titik sambung x = a."
+        "Aplikasi interaktif untuk memeriksa apakah kurva bagian kiri dan kanan "
+        "tersambung mulus (**kontinu**) atau terputus/melompat (**tidak kontinu**) "
+        "di titik sambung x = a."
     )
 
-    # --------------------------------------------------------
-    # B. INPUT PARAMETER PADA SIDEBAR
-    # --------------------------------------------------------
-
-    st.sidebar.header("Pengaturan Parameter")
-    st.sidebar.subheader("Input Koefisien dan Titik Sambung")
-
-    p = float(
-        st.sidebar.number_input(
-            "p (bagian kiri: px + q)",
-            step=0.5,
-            format="%.2f",
-            key="p"
+    # --- BAGIAN UTAMA 1: RUMUS FUNGSI & PENGATURAN PARAMETER (TERPADU) ---
+    with st.container(border=True):
+        st.subheader("Rumus Fungsi & Pengaturan Parameter")
+        st.caption(
+            "Fungsi potongan memakai dua rumus berbeda yang bertemu di titik batas x = a. "
+            "Ubah angka parameter di bawah untuk langsung melihat perubahan rumus dan hasilnya."
         )
-    )
 
-    q = float(
-        st.sidebar.number_input(
-            "q (bagian kiri: px + q)",
-            step=0.5,
-            format="%.2f",
-            key="q"
+        # Wadah khusus agar rumus pola umum dan rumus parameter saat ini tampil
+        # berdekatan tepat di atas input, menggunakan nilai terbaru hasil input pengguna.
+        wadah_rumus = st.container()
+
+        st.divider()
+
+        # Kelompok 1: Titik Sambung (a)
+        st.markdown("**1. Titik Sambung (Batas Pertemuan Kurva)**")
+        kol_a, kol_info_a = st.columns([1, 2])
+        a = float(
+            kol_a.number_input(
+                "Titik sambung (a)",
+                step=0.5,
+                format="%.2f",
+                key="a",
+                help="Batas nilai x tempat rumus kiri berganti menjadi rumus kanan.",
+            )
         )
-    )
+        with kol_info_a:
+            st.info(
+                f"Untuk **x < {format_angka(a)}** dipakai rumus kiri, "
+                f"sedangkan untuk **x >= {format_angka(a)}** dipakai rumus kanan."
+            )
 
-    r = float(
-        st.sidebar.number_input(
-            "r (bagian kanan: rx² + sx + t)",
-            step=0.5,
-            format="%.2f",
-            key="r"
+        # Kelompok 2: Parameter Bagian Kiri (px + q)
+        st.markdown("**2. Bagian Kiri (Garis Lurus: px + q, untuk x < a)**")
+        kol_p, kol_q = st.columns(2)
+        p = float(
+            kol_p.number_input(
+                "p (kemiringan garis kiri)",
+                step=0.5,
+                format="%.2f",
+                key="p",
+                help="Mengatur seberapa miring garis di sebelah kiri.",
+            )
         )
-    )
-
-    s = float(
-        st.sidebar.number_input(
-            "s (bagian kanan: rx² + sx + t)",
-            step=0.5,
-            format="%.2f",
-            key="s"
+        q = float(
+            kol_q.number_input(
+                "q (posisi naik/turun garis kiri)",
+                step=0.5,
+                format="%.2f",
+                key="q",
+                help="Menggeser garis kiri ke atas atau ke bawah.",
+            )
         )
-    )
 
-    t = float(
-        st.sidebar.number_input(
-            "t (bagian kanan: rx² + sx + t)",
-            step=0.5,
-            format="%.2f",
-            key="t"
+        # Kelompok 3: Parameter Bagian Kanan (rx² + sx + t)
+        st.markdown("**3. Bagian Kanan (Kurva Kuadrat: rx² + sx + t, untuk x >= a)**")
+        kol_r, kol_s, kol_t = st.columns(3)
+        r = float(
+            kol_r.number_input(
+                "r (kelengkungan x²)",
+                step=0.5,
+                format="%.2f",
+                key="r",
+                help="Mengatur kelengkungan kurva kanan. Isi 0 jika ingin berbentuk garis lurus.",
+            )
         )
-    )
-
-    a = float(
-        st.sidebar.number_input(
-            "Titik sambung (a)",
-            step=0.5,
-            format="%.2f",
-            key="a"
+        s = float(
+            kol_s.number_input(
+                "s (kemiringan x)",
+                step=0.5,
+                format="%.2f",
+                key="s",
+                help="Koefisien x pada bagian kanan.",
+            )
         )
-    )
-
-    # --------------------------------------------------------
-    # C. MENAMPILKAN RUMUS FUNGSI POTONGAN
-    # --------------------------------------------------------
-
-    st.subheader("Rumus Fungsi Potongan yang Diuji")
-
-    st.latex(
-        r"f(x) = \begin{cases} "
-        r"px + q, & \text{jika } x < a \\ "
-        r"rx^2 + sx + t, & \text{jika } x \ge a "
-        r"\end{cases}"
-    )
-
-    st.write("Dengan nilai parameter saat ini:")
-
-    st.latex(
-        buat_latex_fungsi(p, q, r, s, t, a)
-    )
-
-    # --------------------------------------------------------
-    # D. PERHITUNGAN LIMIT DAN NILAI FUNGSI
-    # --------------------------------------------------------
-
-    limit_kiri, limit_kanan, nilai_fa = (
-        hitung.hitung_limit_dan_fa(
-            p, q, r, s, t, a
+        t = float(
+            kol_t.number_input(
+                "t (posisi naik/turun kurva)",
+                step=0.5,
+                format="%.2f",
+                key="t",
+                help="Menggeser kurva kanan ke atas atau ke bawah.",
+            )
         )
-    )
 
-    status_kontinu, alasan = (
-        hitung.cek_kekontinuan(
-            limit_kiri,
-            limit_kanan,
-            nilai_fa
-        )
-    )
+        # Mengisi wadah rumus di bagian atas kartu agar langsung terlihat bersama parameter
+        with wadah_rumus:
+            st.markdown("**Rumus Fungsi Potongan yang Diuji (Pola Umum)**")
+            st.latex(
+                r"f(x) = \begin{cases} px + q, & \text{jika } x < a \\ rx^2 + sx + t, & \text{jika } x \ge a \end{cases}"
+            )
+            st.markdown("**Rumus dengan Nilai Parameter Saat Ini**")
+            st.latex(buat_latex_fungsi(p, q, r, s, t, a))
 
-    # Menampilkan hasil perhitungan
-    st.subheader(
-        f"Hasil Perhitungan di Titik x = {format_angka(a)}"
-    )
+    # --- BAGIAN UTAMA 2: PERHITUNGAN & METRIK ---
+    limit_kiri, limit_kanan, nilai_fa = hitung.hitung_limit_dan_fa(p, q, r, s, t, a)
+    status_kontinu, alasan = hitung.cek_kekontinuan(limit_kiri, limit_kanan, nilai_fa, a)
 
     kolom1, kolom2, kolom3 = st.columns(3)
+    kolom1.metric(
+        "Nilai f(a)",
+        format_angka(nilai_fa),
+        help="Nilai fungsi tepat di titik batas x = a (dihitung dari rumus kanan).",
+    )
+    kolom2.metric(
+        "Limit Kiri (x -> a-)",
+        format_angka(limit_kiri),
+        help="Nilai yang dituju kurva biru saat mendekati batas dari sebelah kiri (x < a).",
+    )
+    kolom3.metric(
+        "Limit Kanan (x -> a+)",
+        format_angka(limit_kanan),
+        help="Nilai yang dituju kurva oranye saat mendekati batas dari sebelah kanan (x >= a).",
+    )
 
     kolom1.metric(
         "Nilai f(a)",
@@ -356,18 +363,10 @@ def main():
     else:
         st.error(alasan)
 
-    # --------------------------------------------------------
-    # F. TABEL PENDEKATAN NILAI
-    # --------------------------------------------------------
-
-    st.subheader(
-        f"Tabel Pendekatan Nilai di Sekitar x = {format_angka(a)}"
-    )
-
-    data_tabel = hitung.buat_tabel_pendekatan(
-        p, q, r, s, t, a
-    )
-
+    # --- BAGIAN UTAMA 4: TABEL PENDEKATAN NILAI ---
+    st.subheader("Tabel Pendekatan Nilai di Sekitar x = " + format_angka(a))
+    st.caption("Menunjukkan perubahan nilai f(x) ketika x semakin mendekati titik batas dari kiri dan kanan.")
+    data_tabel = hitung.buat_tabel_pendekatan(p, q, r, s, t, a)
     st.table(data_tabel)
 
     # --------------------------------------------------------
@@ -375,11 +374,11 @@ def main():
     # --------------------------------------------------------
 
     st.subheader("Visualisasi Grafik Fungsi Potongan")
-
-    fig = buat_grafik_fungsi(
-        p, q, r, s, t, a, limit_kiri, nilai_fa
+    st.caption(
+        "Fungsi tersambung mulus (kontinu) jika titik berlubang biru (ujung kurva kiri) "
+        "tepat bertemu dengan titik penuh oranye (awal kurva kanan) pada garis putus-putus abu-abu."
     )
-
+    fig = buat_grafik_fungsi(p, q, r, s, t, a, limit_kiri, nilai_fa)
     st.pyplot(fig)
 
     plt.close(fig)
